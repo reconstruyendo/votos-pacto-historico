@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Votos del Congreso — Pacto Histórico</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1A5CBA;
+    --blue-light: #E8F0FB;
+    --blue-mid: #4A7FD4;
+    --red: #B52828;
+    --red-light: #FBEAEA;
+    --gray: #9A998F;
+    --gray-light: #F4F3EF;
+    --text: #1A1A18;
+    --text-muted: #6B6A63;
+    --border: rgba(0,0,0,0.1);
+    --bg: #FAFAF7;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+  }
+
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .controls label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 8px 36px 8px 14px;
+    border: 1.5px solid var(--text);
+    border-radius: 6px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A18' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;
+    -webkit-appearance: none;
+    appearance: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  select:focus { outline: none; border-color: var(--blue); }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 110px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .stat.favor { background: var(--blue-light); border-color: rgba(26,92,186,0.2); }
+  .stat.no { background: var(--red-light); border-color: rgba(181,40,40,0.2); }
+  .stat.total { background: var(--gray-light); }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat.favor .stat-num { color: var(--blue); }
+  .stat.no .stat-num { color: var(--red); }
+  .stat.total .stat-num { color: var(--text); }
+
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+  }
+
+  .group-section { margin-bottom: 2rem; }
+
+  .group-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .seats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .seat {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    position: relative;
+  }
+
+  .seat:hover {
+    transform: scale(1.4);
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .seat.favor { background: var(--blue); }
+  .seat.no { background: var(--red); }
+
+  .tooltip {
+    position: fixed;
+    background: var(--text);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.12s;
+    max-width: 200px;
+    white-space: normal;
+  }
+
+  .tooltip strong { font-weight: 500; display: block; margin-bottom: 2px; }
+  .tooltip span { opacity: 0.65; font-size: 0.75rem; }
+
+  .progress-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--gray-light);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Votos en el Congreso<br>Pacto Histórico</h1>
+  <p>Registro de votaciones por reforma · Senado y Cámara de Representantes</p>
+</header>
+
+<div class="main">
+  <div class="controls">
+    <label>Reforma</label>
+    <select id="reformaSelect"></select>
+  </div>
+
+  <div class="stats">
+    <div class="stat favor">
+      <span class="stat-num" id="statFavor">—</span>
+      <span class="stat-label">A favor</span>
+    </div>
+    <div class="stat no">
+      <span class="stat-num" id="statNo">—</span>
+      <span class="stat-label">No votó / No aplica</span>
+    </div>
+    <div class="stat total">
+      <span class="stat-num" id="statTotal">—</span>
+      <span class="stat-label">Total congresistas</span>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div> A favor</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> No votó / No aplica</div>
+  </div>
+
+  <div class="group-section">
+    <div class="group-title">Senadores — <span id="senadoCount"></span></div>
+    <div class="seats" id="senadoSeats"></div>
+  </div>
+
+  <div class="group-section">
+    <div class="group-title">Representantes a la Cámara — <span id="camaraCount"></span></div>
+    <div class="seats" id="camaraSeats"></div>
+  </div>
+</div>
+
+<footer>Datos: hoja de votos originales · Congreso de Colombia</footer>
+
+<div class="tooltip" id="tooltip"><strong id="ttName"></strong><span id="ttVoto"></span></div>
+
+<script>
+const raw = [
+  {n:"Aida Avella",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Catalina Del Socorro Perez",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No aplica","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Martha Isabel Peralta",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"No votó","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Ferney Silva",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No aplica","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Pedro Hernando Florez",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"No votó","Ley Estatutaria de educación":"No votó"},
+  {n:"Isabel Cristina Zuleta",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Alex Xavier Florez",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"No votó","Ley Estatutaria de educación":"No votó"},
+  {n:"Robert Daza",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Yuly Esmeralda Hernandez",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Wilson Neber Arias",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Julio Cesar Estrada",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"No aplica","Reforma tributaria":"No aplica","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Sandra Yaneth Jaimes",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Paulino Riascos",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"No aplica","Reforma tributaria":"No aplica","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Jael Quiroga Carrillo",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Iván Cepeda",g:"Senado","Reforma laboral":"No votó","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Maria José Pizarro",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"No votó","Ley Estatutaria de educación":"A favor"},
+  {n:"Gloria Ines Florez",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"No votó","Ley Estatutaria de educación":"A favor"},
+  {n:"Clara Lopez Obregón",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Aida Quilcue",g:"Senado","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"David Alejandro Toro",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Susana Gómez Cataño",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"No votó","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Agmeth José Escaf",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"David Ricardo Racero",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Maria Fernanda Carrascal",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Gabriel Becerra Yañez",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"No votó","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Etna Támara Argote Calderón",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Alirio Uribe Muñoz",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No votó","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Maria del Mar Pizarro",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"No votó","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Heráclito Landinez",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Dorina Hernandez",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"No votó","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Pedro Jose Suarez",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Jorge Hernán Bastidas Rosero",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Ermes Evelio Pete Vivas",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Eduard Giovanny Sarmiento Hidalgo",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Leider Alexandra Vásquez Ochoa",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"No votó","Reforma a la salud":"A favor","Paz Total":"No votó","Ley Estatutaria de educación":"A favor"},
+  {n:"Carmen Felisa Ramírez Boscán",g:"Camara","Reforma laboral":"No votó","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No votó","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"No votó","Ley Estatutaria de educación":"A favor"},
+  {n:"Leyla Marleny Rincón Trujillo",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No votó","Cannabis de uso adulto":"A favor","Reforma a la salud":"No votó","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Erick Adrián Velasco Burbano",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"No votó","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Jorge Andrés Cancimance López",g:"Camara","Reforma laboral":"No votó","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Mary Anne Andrea Perdomo",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"A favor"},
+  {n:"Cristóbal Caicedo Angulo",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"A favor","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"},
+  {n:"Jorge Alejandro Ocampo Giraldo",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"A favor","Cannabis de uso adulto":"No votó","Reforma a la salud":"A favor","Paz Total":"No votó","Ley Estatutaria de educación":"A favor"},
+  {n:"Alfredo Mondragón Garzón",g:"Camara","Reforma laboral":"A favor","Reforma pensional":"A favor","Presupuesto de 2026":"A favor","Reforma Política":"A favor","Reforma tributaria":"No votó","Cannabis de uso adulto":"No votó","Reforma a la salud":"A favor","Paz Total":"A favor","Ley Estatutaria de educación":"No votó"}
+];
+
+const reformas = ["Reforma laboral","Reforma pensional","Presupuesto de 2026","Reforma Política","Reforma tributaria","Cannabis de uso adulto","Reforma a la salud","Paz Total","Ley Estatutaria de educación"];
+const sel = document.getElementById('reformaSelect');
+reformas.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; sel.appendChild(o); });
+
+const tooltip = document.getElementById('tooltip');
+const ttName = document.getElementById('ttName');
+const ttVoto = document.getElementById('ttVoto');
+
+function votoClass(v) { return (v||'').toLowerCase().trim() === 'a favor' ? 'favor' : 'no'; }
+function votoLabel(v) {
+  const s = (v||'').toLowerCase().trim();
+  if (s === 'a favor') return 'A favor';
+  if (s === 'no aplica') return 'No aplica';
+  return 'No votó';
+}
+
+function buildSeats(containerId, members, reforma) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  let favor = 0, no = 0;
+  members.forEach(m => {
+    const v = m[reforma];
+    const cls = votoClass(v);
+    if (cls === 'favor') favor++; else no++;
+    const d = document.createElement('div');
+    d.className = 'seat ' + cls;
+    d.dataset.name = m.n;
+    d.dataset.voto = votoLabel(v);
+    c.appendChild(d);
+  });
+  return { favor, no };
+}
+
+function render() {
+  const reforma = sel.value;
+  const senadores = raw.filter(r => r.g === 'Senado');
+  const camara = raw.filter(r => r.g === 'Camara');
+  const s = buildSeats('senadoSeats', senadores, reforma);
+  const c = buildSeats('camaraSeats', camara, reforma);
+  const totalFavor = s.favor + c.favor;
+  const totalNo = s.no + c.no;
+  const total = raw.length;
+  document.getElementById('statFavor').textContent = totalFavor;
+  document.getElementById('statNo').textContent = totalNo;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('progressFill').style.width = Math.round(totalFavor / total * 100) + '%';
+  document.getElementById('senadoCount').textContent = senadores.length + ' congresistas';
+  document.getElementById('camaraCount').textContent = camara.length + ' congresistas';
+}
+
+function attachHover(containerId) {
+  const el = document.getElementById(containerId);
+  el.addEventListener('mouseover', e => {
+    const seat = e.target.closest('.seat');
+    if (!seat) return;
+    ttName.textContent = seat.dataset.name;
+    ttVoto.textContent = seat.dataset.voto;
+    tooltip.style.opacity = '1';
+  });
+  el.addEventListener('mouseout', e => {
+    if (!e.target.closest('.seat')) tooltip.style.opacity = '0';
+  });
+  el.addEventListener('mousemove', e => {
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top = (e.clientY - 10) + 'px';
+  });
+}
+
+attachHover('senadoSeats');
+attachHover('camaraSeats');
+sel.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>
